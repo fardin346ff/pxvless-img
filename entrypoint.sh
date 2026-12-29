@@ -1,7 +1,17 @@
 #!/bin/sh
 set -eu
 PORT="${PORT:-8080}"
-UUID="${UUID:?UUID env is required}"
+RAW_UUID="${UUID:?UUID env is required}"
+# Pxxl may pass the env payload as a single space-separated value in UUID.
+UUID="${RAW_UUID%% *}"
+if [ "$RAW_UUID" != "$UUID" ]; then
+  for pair in $RAW_UUID; do
+    case "$pair" in
+      WS_PATH=*) WS_PATH="${pair#WS_PATH=}" ;;
+      PORT=*) PORT="${pair#PORT=}" ;;
+    esac
+  done
+fi
 WS_PATH="${WS_PATH:-/ws}"
 mkdir -p /tmp/pxvless
 cat > /tmp/pxvless/config.json <<JSON
